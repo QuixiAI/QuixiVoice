@@ -1,0 +1,169 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>QuixiVoice — Real-Time Conversational Voice Console</title>
+    <link rel="stylesheet" href="/styles.css" />
+    <script type="importmap">
+      {
+        "imports": {
+          "livekit-client": "https://cdn.jsdelivr.net/npm/livekit-client@2.9.1/dist/livekit-client.esm.mjs"
+        }
+      }
+    </script>
+  </head>
+  <body>
+    <main class="shell">
+      <header class="topbar">
+        <div>
+          <h1>QuixiVoice</h1>
+          <p class="subtitle">
+            Sub-500 ms Gemma 4 E2B time-filling + Ming 3.0 TTS + mid-speech MCP bridging (zero-build ESM)
+          </p>
+        </div>
+        <div class="badge-group">
+          <span id="spec-badge" class="badge badge-idle" title="Bounded Speculation State">SPEC: IDLE</span>
+          <span id="conn-badge" class="badge badge-idle">Disconnected</span>
+        </div>
+      </header>
+
+      <section class="card controls">
+        <div class="field-row">
+          <label>
+            Transport Mode
+            <select id="transport-mode" autocomplete="off">
+              <option value="direct-webrtc" selected>
+                Direct WebRTC Opus (/api/webrtc/offer — built-in str0m + mousiki, zero external server)
+              </option>
+              <option value="direct-ws">
+                Direct WebSocket AudioWorklet (/ws/audio — built-in 48 kHz ring buffer)
+              </option>
+              <option value="livekit">LiveKit WebRTC SFU (requires external livekit-server on :7880)</option>
+            </select>
+          </label>
+          <label>
+            Room / Session
+            <input id="lk-room" type="text" value="quixivoice-demo" autocomplete="off" />
+          </label>
+        </div>
+
+        <div id="livekit-fields" class="field-row hidden">
+          <label>
+            LiveKit WS URL
+            <input id="lk-url" type="text" value="ws://127.0.0.1:7880" autocomplete="off" />
+          </label>
+          <label>
+            Participant Token (JWT — auto-minted if blank)
+            <input
+              id="lk-token"
+              type="password"
+              placeholder="Leave blank to auto-mint via /api/dev-token"
+              autocomplete="off"
+            />
+          </label>
+        </div>
+
+        <div class="actions">
+          <button id="btn-connect" type="button" class="primary">Connect Voice Session</button>
+          <button id="btn-mute" type="button" disabled>Mute Mic</button>
+          <button id="btn-barge" type="button" disabled>Barge-In / Yield</button>
+          <button id="btn-disconnect" type="button" disabled>Disconnect</button>
+        </div>
+
+        <div class="policy-box">
+          <div class="policy-header">
+            <strong>Interactive Speculation Timeout Policy</strong>
+            <span class="policy-hint">0–Soft: Gemma fills time · Soft–Hard: Wind down · &gt;Hard: Graceful fallback</span>
+          </div>
+          <div class="policy-grid">
+            <label>
+              Soft Timeout (s — stop extending)
+              <input id="num-soft-sec" type="number" min="1" max="60" step="0.5" value="10" />
+            </label>
+            <label>
+              Hard Timeout (s — speech deadline)
+              <input id="num-hard-sec" type="number" min="2" max="120" step="0.5" value="45" />
+            </label>
+            <label>
+              Simulated MCP Delay (ms)
+              <input id="num-mcp-delay" type="number" min="100" max="30000" step="50" value="650" />
+            </label>
+            <div class="actions align-end">
+              <button id="btn-apply-policy" type="button" disabled>Apply Policy</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="field-row prompt-row">
+          <label>
+            Quick Utterance Test (or speak directly into microphone)
+            <input id="txt-utterance" type="text" value="Hello, when is my order arriving?" autocomplete="off" />
+          </label>
+          <label>
+            MCP Authoritative Dialogue / Fact (optional override)
+            <input
+              id="txt-mcp-response"
+              type="text"
+              value="Your order #4821 cleared the local hub and arrives tomorrow by 2 PM."
+              autocomplete="off"
+            />
+          </label>
+        </div>
+        <div class="actions">
+          <button id="btn-send-text" type="button" disabled>Send Utterance Only (Test Timeouts)</button>
+          <button
+            id="btn-inject-mcp"
+            type="button"
+            class="primary"
+            disabled
+            title="Dispatches utterance + triggers delayed MCP context.inject"
+          >
+            Send + Delayed MCP Lookup
+          </button>
+        </div>
+      </section>
+
+      <section class="grid">
+        <article class="card">
+          <h2>Audio, Telemetry &amp; Speech Horizon</h2>
+          <dl class="kv">
+            <dt>Engine Mode</dt>
+            <dd id="engine-mode">—</dd>
+            <dt>Local Mic</dt>
+            <dd id="mic-status">Inactive</dd>
+            <dt>Turn TTFA</dt>
+            <dd id="ttfa-readout" class="mono">—</dd>
+            <dt>Speculation</dt>
+            <dd id="spec-readout" class="mono">IDLE (soft=8.0s, hard=15.0s)</dd>
+            <dt>User ASR</dt>
+            <dd id="asr-transcript" class="mono">—</dd>
+          </dl>
+
+          <div class="horizon">
+            <div class="zone zone-committed">
+              <span class="zone-label">Committed (Audible — Immutable)</span>
+              <p id="zone-committed-text">—</p>
+            </div>
+            <div class="zone zone-buffered">
+              <span class="zone-label">Buffered (Queued Audio — Dropped on MCP Inject)</span>
+              <p id="zone-buffered-text">—</p>
+            </div>
+            <div class="zone zone-planned">
+              <span class="zone-label">Planned (Revisable — Replaced by MCP Bridge)</span>
+              <p id="zone-planned-text">—</p>
+            </div>
+          </div>
+          <div id="remote-audio-mount"></div>
+        </article>
+
+        <article class="card">
+          <h2>Real-Time Event Log</h2>
+          <pre id="event-log" class="log"></pre>
+        </article>
+      </section>
+    </main>
+
+    <script type="module" src="/app.js"></script>
+  </body>
+</html>

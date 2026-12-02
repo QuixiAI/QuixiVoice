@@ -1,0 +1,16 @@
+[package]
+name = "qv-runtime"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish.workspace = true
+description = "Shared Burn/Metal inference runtime and deadline-aware GPU worker scheduler"
+
+[dependencies]
+qv-core.workspace = true
+thiserror.workspace = true
+tokio.workspace = true
+tracing.workspace = true
+
+[lints]
+workspace = true

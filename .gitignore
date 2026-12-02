@@ -1,0 +1,15 @@
+# Rust & unified kernel build artifacts (single build/<profile>/ root)
+/target/
+/build/
+
+# Local environment & runtime state
+.env
+.env.*
+!.env.example
+*.log
+
+# macOS
+.DS_Store
+
+# Vendored build outputs
+/third_party/*/build/

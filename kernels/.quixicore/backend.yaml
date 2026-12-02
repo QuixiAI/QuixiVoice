@@ -1,0 +1,33 @@
+contract: v0.1
+active_backend: metal
+backends:
+  metal:
+    status: active
+    targets:
+      - apple_silicon
+      - apple_gpu_family_7
+      - apple_gpu_family_8
+    path: kernels/backends/metal
+  cpu:
+    status: planned
+    targets:
+      - aarch64_neon
+      - x86_64_avx2
+    path: kernels/backends/cpu
+  cuda:
+    status: planned
+    targets:
+      - sm_80
+      - sm_89
+      - sm_90
+    path: kernels/backends/cuda
+  rocm:
+    status: planned
+    targets:
+      - gfx942
+      - gfx1100
+    path: kernels/backends/rocm
+notes: >
+  Self-contained QuixiVoice kernel subsystem structured after QuixiCore / QuixiCore-Metal
+  and incorporating MIT-licensed kernels from QuixiCore-Metal and llama.cpp.
+  Currently compiles Mac Metal only; CPU, CUDA, and ROCm backends share the contract seam.

@@ -1,0 +1,17 @@
+[package]
+name = "xtask"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish.workspace = true
+description = "Developer CLI wrapping qv-models cache inspection, download, and verification"
+
+[dependencies]
+anyhow.workspace = true
+clap.workspace = true
+indicatif.workspace = true
+qv-models.workspace = true
+tokio.workspace = true
+
+[lints]
+workspace = true

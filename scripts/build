@@ -1,0 +1,126 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+target="${1:-help}"
+if [ $# -gt 0 ]; then
+  shift
+fi
+
+repo_root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+profile="${QUIXICORE_PROFILE:-release}"
+jobs="${QUIXICORE_BUILD_JOBS:-$(sysctl -n hw.ncpu 2>/dev/null || nproc 2>/dev/null || echo 8)}"
+build_dir="${repo_root}/build/${profile}"
+
+compile_metal_library() {
+  local metal_dir="${build_dir}/metal"
+  mkdir -p "${metal_dir}/air"
+  local opt_qcm="-O2"
+  local opt_ggml="-O3"
+  if [ "${profile}" = "debug" ]; then
+    opt_qcm="-O0 -gline-tables-only"
+    opt_ggml="-O0 -gline-tables-only"
+  fi
+
+  # 1. Compile QuixiCore-Metal kernels in parallel
+  find "${repo_root}/kernels/backends/metal/kernels" -name "*.metal" ! -path "*/ggml_*/*" -print0 \
+    | xargs -0 -n 1 -P "${jobs}" bash -c '
+        root="$1"
+        out_dir="$2"
+        opt="$3"
+        src="$4"
+        rel="${src#${root}/kernels/backends/metal/kernels/}"
+        safe="${rel//\//__}"
+        air="${out_dir}/qcm_${safe%.metal}.air"
+        if [ ! -f "${air}" ] || [ "${src}" -nt "${air}" ]; then
+          xcrun --sdk macosx metal -std=metal3.1 ${opt} \
+            -Wno-unused-variable -Wno-sometimes-uninitialized \
+            -I "${root}/kernels/include/metal" \
+            -I "${root}/kernels/backends/metal/kernels/common" \
+            -c "${src}" -o "${air}"
+        fi
+      ' _ "${repo_root}" "${metal_dir}/air" "${opt_qcm}"
+
+  # 2. Compile llama.cpp (ggml-metal) kernels in parallel
+  find "${repo_root}/kernels/backends/metal/kernels" -name "*.metal" -path "*/ggml_*/*" -print0 \
+    | xargs -0 -n 1 -P "${jobs}" bash -c '
+        root="$1"
+        out_dir="$2"
+        opt="$3"
+        src="$4"
+        rel="${src#${root}/kernels/backends/metal/kernels/}"
+        safe="${rel//\//__}"
+        air="${out_dir}/ggml_${safe%.metal}.air"
+        if [ ! -f "${air}" ] || [ "${src}" -nt "${air}" ]; then
+          xcrun --sdk macosx metal -std=metal3.1 ${opt} \
+            -DGGML_METAL_HAS_BF16 \
+            -Wno-unused-variable -Wno-sometimes-uninitialized \
+            -I "${root}/kernels/include/ggml" \
+            -c "${src}" -o "${air}"
+        fi
+      ' _ "${repo_root}" "${metal_dir}/air" "${opt_ggml}"
+
+  xcrun --sdk macosx metallib "${metal_dir}/air"/*.air -o "${metal_dir}/quixivoice.metallib"
+  echo "Built ${metal_dir}/quixivoice.metallib"
+}
+
+compile_cuda_kernels() {
+  local cuda_dir="${build_dir}/cuda"
+  mkdir -p "${cuda_dir}"
+  if ! command -v nvcc >/dev/null 2>&1; then
+    echo "nvcc not found in PATH; install CUDA Toolkit to compile ${repo_root}/kernels/backends/cuda/qv_kernels.cu" >&2
+    exit 1
+  fi
+  nvcc -O3 --use_fast_math -ptx \
+    "${repo_root}/kernels/backends/cuda/qv_kernels.cu" \
+    -o "${cuda_dir}/qv_kernels.ptx"
+  echo "Built ${cuda_dir}/qv_kernels.ptx"
+}
+
+compile_rocm_kernels() {
+  local rocm_dir="${build_dir}/rocm"
+  mkdir -p "${rocm_dir}"
+  if ! command -v hipcc >/dev/null 2>&1; then
+    echo "hipcc not found in PATH; install ROCm SDK to compile ${repo_root}/kernels/backends/rocm/qv_kernels.hip" >&2
+    exit 1
+  fi
+  hipcc -O3 --genco \
+    "${repo_root}/kernels/backends/rocm/qv_kernels.hip" \
+    -o "${rocm_dir}/qv_kernels.hsaco"
+  echo "Built ${rocm_dir}/qv_kernels.hsaco"
+}
+
+case "${target}" in
+  help)
+    echo "Usage: scripts/build <target>"
+    echo "Targets: kernels, metal, cpu, cuda, rocm, rust, test, clean"
+    ;;
+  kernels|metal)
+    compile_metal_library
+    ;;
+  cpu)
+    cd "${repo_root}"
+    cargo build --workspace -p qv-kernels "$@"
+    ;;
+  cuda)
+    compile_cuda_kernels
+    ;;
+  rocm)
+    compile_rocm_kernels
+    ;;
+  rust)
+    cd "${repo_root}"
+    cargo build --workspace "$@"
+    ;;
+  test)
+    cd "${repo_root}"
+    cargo test --workspace "$@"
+    ;;
+  clean)
+    rm -rf "${repo_root}/build"
+    echo "Cleaned ${repo_root}/build"
+    ;;
+  *)
+    echo "Unknown build target: ${target}" >&2
+    exit 2
+    ;;
+esac

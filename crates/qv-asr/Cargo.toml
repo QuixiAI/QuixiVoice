@@ -1,0 +1,19 @@
+[package]
+name = "qv-asr"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish.workspace = true
+description = "Nemotron 3.5 ASR Streaming 0.6B Q8_0 GGUF executor and future EOU/Multitalker adapters"
+
+[dependencies]
+anyhow.workspace = true
+qv-audio.workspace = true
+qv-core.workspace = true
+qv-kernels.workspace = true
+qv-runtime.workspace = true
+sha2.workspace = true
+tracing.workspace = true
+
+[lints]
+workspace = true

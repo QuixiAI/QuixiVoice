@@ -1,0 +1,27 @@
+[package]
+name = "qv-kernels"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish.workspace = true
+description = "Self-contained multi-backend GPU/CPU kernel runtime (Mac Metal active; CPU/CUDA/ROCm seams) + zero-copy GGUF loader"
+
+[features]
+default = ["metal"]
+metal = []
+cpu = []
+cuda = []
+rocm = []
+
+[dependencies]
+anyhow.workspace = true
+half.workspace = true
+memmap2.workspace = true
+thiserror.workspace = true
+tracing.workspace = true
+
+[build-dependencies]
+cc.workspace = true
+
+[lints]
+workspace = true

@@ -1,0 +1,110 @@
+# QuixiVoice Embedded Model Artifact Manifest
+# Baked into the `quixivoice` binary at compile time via `include_str!` so end users
+# running standalone `quixivoice` / `quixivoice.exe` do not need a git repository.
+
+schema_version = 1
+
+[[models]]
+id = "silero-vad-v5"
+role = "vad"
+stage = "mvp"
+mvp_required = true
+hf_repo = "idle-intelligence/silero-vad-v5-safetensors"
+hf_revision = "main"
+pinned_commit = "d721bc641092d7f6a0215c917c58eb30528abf25"
+filename = "silero-vad-v5.safetensors"
+size_bytes = 1239836
+sha256 = "6672fa92efad727b2124df0da8fe9021c589b66416f8d07d4eb07f086d92dcd0"
+license = "MIT"
+license_approved = true
+notes = "Pure-Rust/Burn BN-fused Silero VAD v5 safetensors (16 kHz, 512-sample/32ms window + 64-sample context; no ONNX Runtime)."
+
+[[models]]
+id = "nemotron-3.5-asr-streaming-0.6b-q8_0"
+role = "asr"
+stage = "mvp"
+mvp_required = true
+hf_repo = "nvidia/nemotron-3.5-asr-streaming-0.6b"
+hf_revision = "main"
+pinned_commit = "ea30d66debe3740a08b573244286791d423d6b3e"
+filename = "nemotron-3.5-asr-streaming-0.6b.q8_0.gguf"
+size_bytes = 742090464
+sha256 = "3fc991d3badad7277c11030a7519832cddaf2057aafed6d4b25147e953a070b1"
+license = "OpenMDW-1.1"
+license_approved = true
+notes = "Pinned Q8_0 GGUF streaming FastConformer-RNNT. Chunk configs: [56,0]=80ms, [56,1]=160ms (default), [56,3]=320ms."
+
+[[models]]
+id = "ming-3.0-tts-0.5b-q8_0"
+role = "tts"
+stage = "mvp"
+mvp_required = true
+hf_repo = "audio-cpp/Ming-3.0-TTS-0.5B-GGUF"
+hf_revision = "main"
+pinned_commit = "2eb8d37c7f10672e69c8aa33091baa04c461b66c"
+filename = "ming-3.0-tts-0.5b-q8_0.gguf"
+size_bytes = 1742280896
+sha256 = "fcf2aa25e8e9cf2065a936e506581735c64d6255fb7869f09fbb61a2dde09aa1"
+license = "MIT"
+license_approved = true
+notes = "Single-file Q8_0 GGUF (Qwen2.5-0.5B + DiT + AudioVAE + CAM++, 44.1 kHz mono) for audio.cpp (`ming3_tts`)."
+
+[[models]]
+id = "gemma-4-e2b-it-qat-q4_0"
+role = "dialogue"
+stage = "mvp"
+mvp_required = true
+hf_repo = "google/gemma-4-E2B-it-qat-q4_0-gguf"
+hf_revision = "main"
+pinned_commit = "675cff42a74c774d6cb76f76d8eacb49b48c9b93"
+filename = "gemma-4-E2B_q4_0-it.gguf"
+size_bytes = 3349516256
+sha256 = "fa401b55b07ee70a54c6dae3903c783a6e65064312529ea57175cb5f8dec6634"
+license = "Apache-2.0"
+license_approved = true
+notes = "Fast conversational model for immediate speech & grounded continuation."
+
+[[models]]
+id = "kokoro-82m"
+role = "tts-fallback"
+stage = "mvp"
+mvp_required = false
+hf_repo = "hexgrad/Kokoro-82M"
+hf_revision = "main"
+pinned_commit = ""
+filename = "kokoro-v1_0.pth"
+size_bytes = 346000000
+sha256 = ""
+license = "Apache-2.0"
+license_approved = true
+notes = "Optional ultra-light TTS fallback (also supported in audio.cpp via `kokoro_tts`)."
+
+[[models]]
+id = "parakeet-realtime-eou-120m-v1"
+role = "eou"
+stage = "stage-2"
+mvp_required = false
+hf_repo = "nvidia/parakeet_realtime_eou_120m-v1"
+hf_revision = "main"
+pinned_commit = ""
+filename = "parakeet_realtime_eou_120m-v1.nemo"
+size_bytes = 503000000
+sha256 = ""
+license = "NVIDIA-Open-Model-License"
+license_approved = false
+notes = "English-only <EOU> detector alongside Nemotron. Blocked until NVIDIA Open Model License review passes."
+
+[[models]]
+id = "multitalker-parakeet-streaming-0.6b-v1"
+role = "asr-multitalker"
+stage = "stage-3"
+mvp_required = false
+hf_repo = "nvidia/multitalker-parakeet-streaming-0.6b-v1"
+hf_revision = "main"
+pinned_commit = ""
+filename = "multitalker-parakeet-streaming-0.6b-v1.nemo"
+size_bytes = 2516000000
+sha256 = ""
+license = "NVIDIA-Open-Model-License"
+license_approved = false
+notes = "Overlap-aware speaker-conditioned ASR. Blocked until NVIDIA Open Model License review passes."

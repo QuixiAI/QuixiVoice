@@ -1,0 +1,18 @@
+[package]
+name = "qv-llm"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish.workspace = true
+description = "Gemma 4 E2B QAT Q4_0 GGUF conversational planner and grounded continuation builder"
+
+[dependencies]
+anyhow.workspace = true
+half.workspace = true
+qv-core.workspace = true
+qv-kernels.workspace = true
+qv-runtime.workspace = true
+tracing.workspace = true
+
+[lints]
+workspace = true

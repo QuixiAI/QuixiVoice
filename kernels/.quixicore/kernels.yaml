@@ -1,0 +1,70 @@
+schema_version: 0.1
+operations:
+  rms_norm:
+    family: norms
+    status: implemented
+    metal_paths:
+      - kernels/backends/metal/kernels/norms/rms_norm/rms_norm.metal
+      - kernels/backends/metal/kernels/norms/ggml_norm/norm.metal
+  layer_norm:
+    family: norms
+    status: implemented
+    metal_paths:
+      - kernels/backends/metal/kernels/norms/layernorm/layernorm.metal
+      - kernels/backends/metal/kernels/norms/ggml_norm/norm.metal
+  qk_norm_rope:
+    family: norms
+    status: implemented
+    metal_paths:
+      - kernels/backends/metal/kernels/norms/qk_norm_rope/qk_norm_rope.metal
+  rope:
+    family: attention
+    status: implemented
+    metal_paths:
+      - kernels/backends/metal/kernels/attention/rotary/rotary.metal
+      - kernels/backends/metal/kernels/attention/ggml_rope/rope.metal
+  flash_attention:
+    family: attention
+    status: implemented
+    metal_paths:
+      - kernels/backends/metal/kernels/attention/paged_attn_v2/paged_attn_v2.metal
+      - kernels/backends/metal/kernels/attention/attn_causal/attn_causal.metal
+      - kernels/backends/metal/kernels/attention/ggml_fa/fa_f16.metal
+      - kernels/backends/metal/kernels/attention/ggml_fa/fa_vec_f16.metal
+  audio_relative_attention:
+    family: audio
+    status: implemented
+    metal_paths:
+      - kernels/backends/metal/kernels/audio/relative_attention/relative_attention.metal
+  audio_conv:
+    family: audio
+    status: implemented
+    metal_paths:
+      - kernels/backends/metal/kernels/audio/conv1d/conv1d.metal
+      - kernels/backends/metal/kernels/audio/ggml_conv/conv.metal
+  qgemv_and_mul_mv:
+    family: quantization
+    status: implemented
+    metal_paths:
+      - kernels/backends/metal/kernels/quantization/qgemv/qgemv.metal
+      - kernels/backends/metal/kernels/matmul/ggml_mul_mv/mul_mv.metal
+  qgemm_and_mul_mm:
+    family: quantization
+    status: implemented
+    metal_paths:
+      - kernels/backends/metal/kernels/quantization/qgemm/qgemm.metal
+      - kernels/backends/metal/kernels/matmul/ggml_mul_mm/mul_mm.metal
+  dequant_gather:
+    family: quantization
+    status: implemented
+    metal_paths:
+      - kernels/backends/metal/kernels/quantization/dequant_gather/dequant_gather.metal
+      - kernels/backends/metal/kernels/utils/ggml_misc/misc.metal
+  activations_and_glu:
+    family: activations
+    status: implemented
+    metal_paths:
+      - kernels/backends/metal/kernels/activations/glu/glu.metal
+      - kernels/backends/metal/kernels/activations/gelu/gelu.metal
+      - kernels/backends/metal/kernels/activations/ggml_unary/unary.metal
+      - kernels/backends/metal/kernels/activations/ggml_softmax/ggml_softmax.metal

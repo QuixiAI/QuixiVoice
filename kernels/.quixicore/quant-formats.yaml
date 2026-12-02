@@ -1,0 +1,36 @@
+schema_version: 0.1
+active_backend: metal
+formats:
+  q4_0:
+    status: implemented
+    block_size: 32
+    block_bytes: 18
+    consumers: [gemma4_e2b]
+    operations: [dequant_gather, qgemv, mul_mv, mul_mm]
+  q8_0:
+    status: implemented
+    block_size: 32
+    block_bytes: 34
+    consumers: [nemotron_3_5_asr_0_6b, ming_3_0_tts_0_5b]
+    operations: [dequant_gather, qgemv, mul_mv, mul_mm, flash_attn_kv]
+  q6_K:
+    status: implemented
+    block_size: 256
+    block_bytes: 210
+    consumers: [gemma4_e2b_embeddings_and_lm_head]
+    operations: [dequant_gather, qgemv_float32, mul_mv, mul_mm]
+  f16:
+    status: implemented
+    element_bytes: 2
+    consumers: [gemma4_e2b, nemotron_3_5_asr_0_6b, ming_3_0_tts_0_5b]
+    operations: [mul_mv, mul_mm, conv2d, conv1d, flash_attn, rope, norms]
+  bf16:
+    status: implemented
+    element_bytes: 2
+    consumers: [ming_3_0_tts_0_5b]
+    operations: [rms_norm, layernorm, glu, mul_mv, mul_mm, conv1d]
+  f32:
+    status: implemented
+    element_bytes: 4
+    consumers: [silero_vad_v5, gemma4_e2b, nemotron_3_5_asr_0_6b, ming_3_0_tts_0_5b]
+    operations: [rms_norm, layernorm, rope, unary, binbcast, softmax, conv1d, conv2d, mul_mv, mul_mm]
